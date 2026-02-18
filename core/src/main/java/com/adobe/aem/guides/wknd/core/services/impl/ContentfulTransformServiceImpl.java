@@ -10,7 +10,7 @@ import org.osgi.service.component.annotations.Component;
 import java.util.HashMap;
 import java.util.Map;
 
-@Component(service = ContentfulTransformService.class)
+@Component(service = ContentfulTransformService.class, immediate = true)
 public class ContentfulTransformServiceImpl
         implements ContentfulTransformService {
 
@@ -21,7 +21,8 @@ public class ContentfulTransformServiceImpl
             "granite/ui/components/foundation/form/numberfield","Number",
             "granite/ui/components/coral/foundation/form/pathfield", "Link",
             "granite/ui/components/coral/foundation/form/multifield","Array",
-            "cq/gui/components/authoring/dialog/fileupload","Asset"
+            "cq/gui/components/authoring/dialog/fileupload","Asset",
+            "cq/gui/components/coral/common/form/pagefield","Link"
     );
 
     private final ObjectMapper mapper = new ObjectMapper();
@@ -49,7 +50,7 @@ public class ContentfulTransformServiceImpl
         contentType.set("fields", fieldsArray);
 
         contentTypes.add(contentType);
-        componentToSchemaMap.put(componentName, contentType);
+        componentToSchemaMap.put(componentName, contentType); //Maintaining Hash Map
         return contentTypes;
     }
 
@@ -99,6 +100,7 @@ public class ContentfulTransformServiceImpl
                     });
 
                     contentType.set("fields", childFieldsArray);
+                    componentToSchemaMap.put(key,contentType);
                     contentTypesArray.add(contentType);
 
                     return;
@@ -137,6 +139,12 @@ public class ContentfulTransformServiceImpl
                 field.put("name", aemField.get("fieldLabel") != null ? aemField.get("fieldLabel").asText() : name);
                 field.put("type","Boolean");
                 field.put("required", aemField.get("required") != null ? aemField.get("required").asBoolean() : false);
+                if(aemField.has("checked")){
+                    boolean isChecked = aemField.get("checked").asBoolean();
+                    ObjectNode defaultValueNode = mapper.createObjectNode();
+                    defaultValueNode.put("en-US", isChecked);
+                    field.put("defaultValue", defaultValueNode);
+                }
                 break;
 
             case "Number":
@@ -160,6 +168,9 @@ public class ContentfulTransformServiceImpl
                 field.put("id", nodeKey);
                 field.put("name", aemField.get("fieldLabel") != null ? aemField.get("fieldLabel").asText() : nodeKey);
                 field.put("type", "Array");
+                if(aemField.has("composite") && aemField.get("composite").asBoolean()){
+                    field.put("composite", true);
+                }
                 field.put("required", aemField.get("required") != null ? aemField.get("required").asBoolean() : false);
                 ObjectNode itemsJson = mapper.createObjectNode();
                 itemsJson.put("type", "Link");
@@ -176,7 +187,7 @@ public class ContentfulTransformServiceImpl
 
             case "Asset":
                 name = aemField.get("name").asText().replace("./", "");
-                field.put("id", name);
+                field.put("id", "fileReference");
                 field.put("name", "fileReference");
                 field.put("type","Link");
                 field.put("required", aemField.get("required") != null ? aemField.get("required").asBoolean() : false);
@@ -187,5 +198,9 @@ public class ContentfulTransformServiceImpl
         return field;
     }
 
+    @Override
+    public Map<String, ObjectNode> getComponentToSchemaMap(){
+        return componentToSchemaMap;
+    }
 }
 

@@ -67,6 +67,11 @@
                             <target>/apps/wknd-packages/application/install</target>
                         </embedded>
                         <embedded>
+                            <groupId>com.contentful.java</groupId>
+                            <artifactId>cma-sdk-osgi</artifactId>
+                            <target>/apps/wknd-packages/application/install</target>
+                        </embedded>
+                        <embedded>
                             <groupId>com.adobe.aem.guides</groupId>
                             <artifactId>aem-guides-wknd.ui.content</artifactId>
                             <type>zip</type>
@@ -218,6 +223,11 @@
                                     <target>/apps/wknd-packages/application/install</target>
                                 </embedded>
                                 <embedded>
+                                    <groupId>com.contentful.java</groupId>
+                                    <artifactId>cma-sdk-osgi</artifactId>
+                                    <target>/apps/wknd-packages/application/install</target>
+                                </embedded>
+                                <embedded>
                                     <groupId>com.adobe.aem.guides</groupId>
                                     <artifactId>aem-guides-wknd.ui.content</artifactId>
                                     <type>zip</type>
@@ -317,6 +327,11 @@
         <dependency>
             <groupId>com.adobe.cq</groupId>
             <artifactId>core.wcm.components.core</artifactId>                
+        </dependency>
+        <dependency>
+            <groupId>com.contentful.java</groupId>
+            <artifactId>cma-sdk-osgi</artifactId>
+            <version>3.4.23</version>
         </dependency>
         <!-- WKND Shared -->
         <dependency>

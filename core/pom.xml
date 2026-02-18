@@ -148,6 +148,12 @@ Import-Package: javax.annotation;version=0.0.0,*
             <version>4.4</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.contentful.java</groupId>
+            <artifactId>cma-sdk-osgi</artifactId>
+            <version>3.4.23</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
       <!-- Additional Profiles for Cloud Service vs. 6.x -->
@@ -179,6 +185,8 @@ Import-Package: javax.annotation;version=0.0.0,*
                                 <configuration>
                                     <bnd><![CDATA[
         Import-Package: javax.annotation;version=0.0.0, \
+        com.contentful.java.cma,\
+    com.contentful.java.cma.model,\
                         com.day.cq.search;version="[1.3.0,2)", \
                         com.day.cq.wcm.api;version="[1.27.0,2)", \
                         org.apache.commons.lang3;version="[3.9.0,4)", \
@@ -193,6 +201,11 @@ Import-Package: javax.annotation;version=0.0.0,*
             </build>
 
             <dependencies>
+                <dependency>
+                    <groupId>com.contentful.java</groupId>
+                    <artifactId>cma-sdk</artifactId>
+                    <version>3.4.23</version>
+                </dependency>
                 <!--================
                 AEM 6.x Dependencies 
                 ====================-->

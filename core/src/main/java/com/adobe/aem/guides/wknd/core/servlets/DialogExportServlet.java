@@ -1,5 +1,6 @@
 package com.wknd.core.servlets;
 
+import com.adobe.aem.guides.wknd.core.services.ContentfulEntryTransformService;
 import com.adobe.aem.guides.wknd.core.services.ContentfulTransformService;
 import com.day.cq.search.PredicateGroup;
 import com.day.cq.search.Query;
@@ -34,7 +35,8 @@ import java.util.Map;
         property = {
                 "sling.servlet.paths=/bin/export/dialogs",
                 "sling.servlet.methods=GET"
-        }
+        },
+        immediate = true
 )
 public class DialogExportServlet extends SlingSafeMethodsServlet {
 
@@ -44,6 +46,9 @@ public class DialogExportServlet extends SlingSafeMethodsServlet {
 
     @Reference
     private ContentfulTransformService contentfulTransformService;
+
+    @Reference
+    private ContentfulEntryTransformService contentfulEntryTransformService;
 
     @Reference
     private QueryBuilder queryBuilder;
@@ -60,6 +65,7 @@ public class DialogExportServlet extends SlingSafeMethodsServlet {
         ArrayNode aemComponentUsageArray = mapper.createArrayNode();
         ObjectNode contentfulJson = mapper.createObjectNode();
         ArrayNode contentfulContentTypeJsonArray = mapper.createArrayNode();
+        ArrayNode contentfulEntryJsonArray = mapper.createArrayNode();
 
         //Creating Json related to AEM
         if (componentsRoot != null) {
@@ -72,6 +78,7 @@ public class DialogExportServlet extends SlingSafeMethodsServlet {
                 convertJsonToContentful(obj, contentfulContentTypeJsonArray);
             });
         }
+//        Map<String, ObjectNode> componentToSchemaMap = contentfulTransformService.getComponentToSchemaMap();
         contentfulJson.putPOJO("contentTypes", contentfulContentTypeJsonArray);
 
         //Creating Json related to Component Usages in AEM
@@ -80,6 +87,15 @@ public class DialogExportServlet extends SlingSafeMethodsServlet {
                 collectComponentUsages(obj, aemComponentUsageArray, resolver);
             });
         }
+
+        //Creating Contentful Entry Json from AEM Component Usage Json
+        if(!aemComponentUsageArray.isEmpty()){
+            aemComponentUsageArray.forEach(obj -> {
+                contentfulEntryTransformService.toContentfulEntry(resolver, (ObjectNode) obj, contentfulEntryJsonArray, "en-US");
+            });
+        }
+        contentfulJson.putPOJO("entries", contentfulEntryJsonArray);
+
 
         // Download response headers
         response.setContentType("application/json");
